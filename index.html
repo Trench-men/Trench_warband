@@ -185,18 +185,30 @@
     .ppage:last-child { break-after: auto; page-break-after: auto; }
     .pcard { border-color: #666; }
   }
+  .eqpage h2 { font-family: Georgia, serif; color: #7c2d12; margin: 0 0 4px; }
+  .eqbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 8px; }
+  .eqbar .kwsearch { flex: 1; min-width: 220px; max-width: 460px; }
+  .eqbar select { padding: 8px 10px; border: 1px solid #d4ccba; border-radius: 6px; background: #fff; color: #27272a; font-size: 14px; }
+  .eqchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { border: 1px solid #d4ccba; background: #fff; color: #5b5b64; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; cursor: pointer; }
+  .chip:hover { border-color: #d6a15b; color: #92400e; }
+  .chip.on { background: rgba(251,191,36,.30); border-color: #d6a15b; color: #7c2d12; font-weight: 700; }
+  .eqgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+  .eqcard { background: #fff; border: 1px solid #e2dccd; border-radius: 10px; padding: 10px 12px; }
+  .eqcard .eqh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+  .eqcard .eqh b { font-family: Georgia, serif; font-size: 15px; color: #7c2d12; }
+  .eqcard .eqt { font-size: 12.5px; color: #3f3f46; margin: 4px 0 2px; font-weight: 600; }
+  .eqcard .eqkw { margin: 3px 0; line-height: 1.9; }
+  .eqcard .eqrule { font-size: 12.5px; line-height: 1.55; margin: 4px 0; color: #27272a; }
+  .eqcard .eqrule b { color: #b91c1c; }
+  .eqcard .eqnone { font-size: 12px; color: #6e6e78; font-style: italic; margin: 4px 0; }
+  .eqcard details { margin: 4px 0; font-size: 12px; color: #5b5b64; }
+  .eqcard details summary { cursor: pointer; color: #92400e; }
+  .eqcard details p { margin: 4px 0 0; font-style: italic; line-height: 1.5; }
+  .eqcard .eqav { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #d4ccba; font-size: 11.5px; color: #5b5b64; line-height: 1.6; }
+  .eqcard .eqav b { color: #3f3f46; }
   .mkr { align-self: center; margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
   .gpill.on { border-color: #b45309; background: rgba(251,191,36,.30); color: #92400e; font-weight: 700; }
-  .solo h2 { font-family: Georgia, serif; font-size: 16px; color: #7c2d12; margin: 0 0 8px; }
-  .solo .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
-  .solo select, .solo input[type=file] { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid #d4ccba; border-radius: 6px; background: #fff; max-width: 100%; }
-  .solo ul { list-style: none; padding: 0; margin: 6px 0; }
-  .solo li { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #e2dccd; padding: 5px 0; }
-  .solo .mut { color: #6b655b; font-size: 12.5px; }
-  .solo .res { border-left: 4px solid #b45309; padding-left: 10px; }
-  .solo .mk { white-space: nowrap; font-size: 12.5px; margin-right: 6px; }
-  .solo .mk .btn { padding: 1px 8px; }
-  .solo .big { font-size: 18px; font-weight: 700; margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -681,7 +693,7 @@ FACTIONS.antioche = {
     { id: "na-misericorde", name: "Miséricorde", cat: "cac", cost: 15, limit: 1, res: ["na-infirmier"], specific: true,
       profile: { type: "1 main", portee: "CàC", kw: "+1 MODIFICATEUR BLESSURE" } },
     { id: "na-sacoche", name: "Sacoche d'explosif", cat: "grenade", cost: 15, limit: 3, perModel: 1 },
-    { id: "na-grenades-frag", name: "Grenades à fragmentation", cat: "grenade", cost: 7 },
+    { id: "na-grenades-frag", name: "Grenades à fragmentation", cat: "grenade", cost: 7, profile: { type: "Grenade", portee: "8\"", kw: "IGNORE COUVERT, IGNORE PORTÉE LONGUE, ASSAUT, EXPLOSION 2\", SHRAPNEL, MALADRESSE" } },
     { id: "na-grenades-incendiaires", name: "Grenades incendiaires", cat: "grenade", cost: 15, limit: 2 },
     { id: "na-bouclier-ballistique", name: "Bouclier balistique lourd", cat: "bouclier", cost: 15, combo: true, specific: true,
       res: ["na-fantassin-lourd"], flavor: "Maille de fibre d'aramide et d'alliage acier-orichalque ; trop pesant pour le corps à corps.",
@@ -1251,7 +1263,8 @@ FACTIONS.prusse = {
    "id": "pr-grenades-frag",
    "name": "Grenades à fragmentation",
    "cat": "grenade",
-   "cost": 7
+   "cost": 7,
+   "profile": {"type": "Grenade", "portee": "8\"", "kw": "IGNORE COUVERT, IGNORE PORTÉE LONGUE, ASSAUT, EXPLOSION 2\", SHRAPNEL, MALADRESSE"}
   },
   {
    "id": "pr-grenades-incendiaires",
@@ -1864,7 +1877,7 @@ FACTIONS.sultanat = {
       profile: { type: "2 mains", portee: "CàC/24\"", kw: "ASSAUT, BLOCAGE, ENCOMBRANT" } },
     { id: "su-zulfiqar", name: "Zulfiqar titanesque", cat: "cac", cost: 30, res: ["su-taureau"], twoHanded: true, lourd: true, specific: true,
       flavor: "Grande épée à pointe double de cent cinquante kilos ; son tranchant monomoléculaire coupe le plus épais blindage." },
-    { id: "su-grenades-frag", name: "Grenades à fragmentation", cat: "grenade", cost: 7 },
+    { id: "su-grenades-frag", name: "Grenades à fragmentation", cat: "grenade", cost: 7, profile: { type: "Grenade", portee: "8\"", kw: "IGNORE COUVERT, IGNORE PORTÉE LONGUE, ASSAUT, EXPLOSION 2\", SHRAPNEL, MALADRESSE" } },
     { id: "su-grenades-incendiaires", name: "Grenades incendiaires", cat: "grenade", cost: 15, res: ["su-alchimiste"] },
     { id: "su-bouclier-tranchee", name: "Bouclier de tranchée", cat: "bouclier", cost: 10, combo: true },
     { id: "su-armure-alchimiste", name: "Armure d'alchimiste", cat: "armure", cost: 50, limit: 1, res: ["elite"], specific: true,
@@ -2024,7 +2037,7 @@ FACTIONS.legions = {
     { id: "lg-lame-sacrificielle", name: "Lame sacrificielle", cat: "cac", cost: 23, limit: 2, res: ["elite"], specific: true,
       flavor: "Bénies par la main d'un diable majeur, ces lames servent aux rituels où l'on sacrifie les captifs. Elle ne distingue pas les ennemis des amis.",
       profile: { type: "1 main", portee: "CàC", kw: "+2 MODIFICATEURS BLESSURE, RISQUÉ" } },
-    { id: "lg-grenades-frag", name: "Grenades à fragmentation", cat: "grenade", cost: 7 },
+    { id: "lg-grenades-frag", name: "Grenades à fragmentation", cat: "grenade", cost: 7, profile: { type: "Grenade", portee: "8\"", kw: "IGNORE COUVERT, IGNORE PORTÉE LONGUE, ASSAUT, EXPLOSION 2\", SHRAPNEL, MALADRESSE" } },
     { id: "lg-grenades-gaz", name: "Grenades à gaz", cat: "grenade", cost: 10 },
     { id: "lg-grenades-incendiaires", name: "Grenades incendiaires", cat: "grenade", cost: 15 },
     { id: "lg-bouclier-tranchee", name: "Bouclier de tranchée", cat: "bouclier", cost: 10, combo: true },
@@ -2177,7 +2190,7 @@ FACTIONS.raidnaval = {
       flavor: "Alimentée par les feux du fleuve Phlégéton, la torche du saccageur brûle sans fin d'une lueur infernale : fanal pour les Raideurs, arme brûlante contre l'homme ou le navire.",
       profile: { type: "2 mains", portee: "CàC", kw: "PERFORANT, BLOCAGE, ENCOMBRANT, FEU" } },
     { id: "rn-baionnette", name: "Baïonnette", cat: "cac", cost: 2, combo: true },
-    { id: "rn-grenades-frag", name: "Grenades à fragmentation", cat: "grenade", cost: 7 },
+    { id: "rn-grenades-frag", name: "Grenades à fragmentation", cat: "grenade", cost: 7, profile: { type: "Grenade", portee: "8\"", kw: "IGNORE COUVERT, IGNORE PORTÉE LONGUE, ASSAUT, EXPLOSION 2\", SHRAPNEL, MALADRESSE" } },
     { id: "rn-grenades-gaz", name: "Grenades à gaz", cat: "grenade", cost: 10 },
     { id: "rn-grenades-incendiaires", name: "Grenades incendiaires", cat: "grenade", cost: 10 },
     { id: "rn-bouclier-tranchee", name: "Bouclier de tranchée", cat: "bouclier", cost: 10, combo: true },
@@ -2440,6 +2453,488 @@ var COUR_UNITS = FACTIONS.cour.units;
 
 // ================= LOGIQUE =================
 
+// ---- Profils des équipements génériques (d'après le compendium Trench Companion) ----
+var BATTLEKIT_PROFILES = {
+ "Arme automatique à chevrotine": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "12\"",
+   "kw": "+1 DÉ, ASSAUT, CHEVROTINE, SUPPORT DE BAÏONNETTE, COMBO BOUCLIER"
+  },
+  "rule": null
+ },
+ "Arme à chevrotine": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "12\"",
+   "kw": "+1 DÉ, CHEVROTINE, SUPPORT DE BAÏONNETTE, COMBO BOUCLIER"
+  },
+  "rule": null
+ },
+ "Arme lourde à chevrotine": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "12\"",
+   "kw": "+1 DÉ, +1 DÉ BLESSURE, CHEVROTINE, LOURD, COMBO BOUCLIER"
+  },
+  "rule": {
+   "title": "Cartouches à alliage tungstène-orichalque",
+   "text": "Ajoutez +1 DÉ BLESSURE aux jets pour les attaques de tir portées avec cette arme à courte portée."
+  }
+ },
+ "Fusil antimatériel": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "36\"",
+   "kw": "+1 DÉ BLESSURE, CRITIQUE, IGNORE ARMURE, LOURD"
+  },
+  "rule": null
+ },
+ "Fusil-mitrailleur": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "24\"",
+   "kw": "ASSAUT, AUTOMATIQUE 2, SUPPORT DE BAÏONNETTE"
+  },
+  "rule": {
+   "title": "Tir concentré",
+   "text": "Quand cette arme sert à effectuer 2 attaques de tir, la même figurine ennemie doit être la cible des deux attaques."
+  }
+ },
+ "Fusil automatique": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "24\"",
+   "kw": "ASSAUT, AUTOMATIQUE 2, SUPPORT DE BAÏONNETTE"
+  },
+  "rule": {
+   "title": "Tir concentré",
+   "text": "Quand cette arme sert à effectuer 2 attaques de tir, la même figurine ennemie doit être la cible des deux attaques."
+  }
+ },
+ "Fusil de sniper": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "48\"",
+   "kw": "+1 DÉ, CRITIQUE, RISQUÉ"
+  },
+  "rule": {
+   "title": "Dans le mille",
+   "text": "Si le jet de résolution d'une attaque de tir portée avec un fusil de sniper est une réussite critique, le jet de blessure de l'attaque a le mot-clé IGNORE ARMURE."
+  }
+ },
+ "Fusil semi-automatique": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "24\"",
+   "kw": "ASSAUT, SUPPORT DE BAÏONNETTE"
+  },
+  "rule": null
+ },
+ "Fusil à verrou": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "24\"",
+   "kw": "SUPPORT DE BAÏONNETTE"
+  },
+  "rule": null
+ },
+ "Fusil à verrou (Yeoman, tarif réduit)": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "24\"",
+   "kw": "SUPPORT DE BAÏONNETTE"
+  },
+  "rule": null
+ },
+ "Lance-flammes": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "8\"",
+   "kw": "−1 DÉ BLESSURE, LANCE-FLAMMES, IGNORE ARMURE, FEU"
+  },
+  "rule": null
+ },
+ "Lance-flammes lourd": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "10\"",
+   "kw": "−1 DÉ BLESSURE, AUTOMATIQUE 2, LANCE-FLAMMES, IGNORE ARMURE, FEU, LOURD"
+  },
+  "rule": null
+ },
+ "Lance-grenades": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "36\"",
+   "kw": "IGNORE COUVERT, EXPLOSION 3\", SHRAPNEL, LOURD"
+  },
+  "rule": null
+ },
+ "Mitrailleuse": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "36\"",
+   "kw": "AUTOMATIQUE 3, LOURD, RECHARGEMENT"
+  },
+  "rule": null
+ },
+ "Mousquet": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "18\"",
+   "kw": "−1 DÉ BLESSURE, SUPPORT DE BAÏONNETTE"
+  },
+  "rule": null
+ },
+ "Pistolet": {
+  "profile": {
+   "type": "1 main",
+   "portee": "12\" / CàC",
+   "kw": "PISTOLET"
+  },
+  "rule": null
+ },
+ "Pistolet automatique": {
+  "profile": {
+   "type": "1 main",
+   "portee": "12\" / CàC",
+   "kw": "ASSAUT, AUTOMATIQUE 2, PISTOLET"
+  },
+  "rule": null
+ },
+ "Pistolet silencieux": {
+  "profile": {
+   "type": "1 main",
+   "portee": "12\" / CàC",
+   "kw": "ASSAUT, PISTOLET"
+  },
+  "rule": {
+   "title": "Silencieux",
+   "text": "Ajoutez +1 DÉ au jet si l'attaquant est en contact avec un élément de terrain d'au moins ½\" de haut situé entre lui et la figurine ciblée."
+  }
+ },
+ "Pistolet-mitrailleur": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "16\"",
+   "kw": "ASSAUT, SUPPORT DE BAÏONNETTE, COMBO BOUCLIER"
+  },
+  "rule": {
+   "title": "Rafales",
+   "text": "Une figurine armée d'un pistolet-mitrailleur peut effectuer deux ACTIONS de Tir lors de la même activation, tant que le pistolet-mitrailleur sert aux deux attaques. Les ACTIONS de Tir peuvent se suivre ou être séparées par d'autres ACTIONS."
+  }
+ },
+ "Tromblon": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "10\"",
+   "kw": "SHRAPNEL, COMBO BOUCLIER"
+  },
+  "rule": null
+ },
+ "Arme d'hast": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "CàC",
+   "kw": "BLOCAGE, ENCOMBRANT, COMBO BOUCLIER"
+  },
+  "rule": null
+ },
+ "Baïonnette": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "CàC",
+   "kw": "ENCOMBRANT, COMBO BOUCLIER"
+  },
+  "rule": null
+ },
+ "Couteau de tranchée": {
+  "profile": {
+   "type": "1 main",
+   "portee": "CàC",
+   "kw": "−1 DÉ"
+  },
+  "rule": null
+ },
+ "Fléau/Fouet à lanières": {
+  "profile": {
+   "type": "1 main",
+   "portee": "CàC",
+   "kw": "+1 DÉ"
+  },
+  "rule": {
+   "title": "Peu maniable",
+   "text": "Le +1 DÉ ne s'applique pas quand cette arme est utilisée en main secondaire."
+  }
+ },
+ "Gourdin de tranchée": {
+  "profile": {
+   "type": "1 main",
+   "portee": "CàC",
+   "kw": "–"
+  },
+  "rule": null
+ },
+ "Grand marteau/Maillet": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "CàC",
+   "kw": "+1 MODIFICATEUR BLESSURE, LOURD"
+  },
+  "rule": null
+ },
+ "Épée/Hache": {
+  "profile": {
+   "type": "1 main",
+   "portee": "CàC",
+   "kw": "CRITIQUE"
+  },
+  "rule": null
+ },
+ "Épée/Hache à deux mains": {
+  "profile": {
+   "type": "2 mains",
+   "portee": "CàC",
+   "kw": "+1 DÉ BLESSURE, CRITIQUE, LOURD"
+  },
+  "rule": null
+ },
+ "Zulfiqar titanesque": {
+  "profile": {
+   "type": "1 main",
+   "portee": "CàC",
+   "kw": "+2 MODIFICATEURS BLESSURE, CRITIQUE, LOURD"
+  },
+  "rule": null
+ },
+ "Grenades incendiaires": {
+  "profile": {
+   "type": "Grenade",
+   "portee": "8\"",
+   "kw": "IGNORE COUVERT, IGNORE PORTÉE LONGUE, ASSAUT, FEU, MALADRESSE"
+  },
+  "rule": {
+   "title": "Feu liquide",
+   "text": "Si le jet de résolution d'une attaque de tir portée avec une grenade incendiaire est une réussite critique, le jet de blessure de l'attaque a le mot-clé IGNORE ARMURE."
+  }
+ },
+ "Grenades à gaz": {
+  "profile": {
+   "type": "Grenade",
+   "portee": "8\"",
+   "kw": "−1 DÉ BLESSURE, IGNORE COUVERT, IGNORE PORTÉE LONGUE, ASSAUT, EXPLOSION 3\", IGNORE ARMURE, GAZ, MALADRESSE"
+  },
+  "rule": null
+ },
+ "Cocktail Molotov": {
+  "profile": {
+   "type": "Grenade",
+   "portee": "6\"",
+   "kw": "−1 DÉ BLESSURE, IGNORE COUVERT, IGNORE PORTÉE LONGUE, ASSAUT, FEU, MALADRESSE"
+  },
+  "rule": {
+   "title": "Feu liquide",
+   "text": "Si le jet de résolution d'une attaque de tir portée avec un cocktail Molotov est une réussite critique, le jet de blessure de l'attaque a le mot-clé IGNORE ARMURE."
+  }
+ },
+ "Sacoche d'explosif": {
+  "profile": {
+   "type": "Grenade",
+   "portee": "6\"",
+   "kw": "+1 DÉ BLESSURE, IGNORE COUVERT, EXPLOSION 3\", IGNORE ARMURE, DÉVIATION, CONSOMMABLE, LOURD"
+  },
+  "rule": {
+   "title": "Explosif lourd",
+   "text": "Une fois par partie, une figurine avec une sacoche d'explosif peut s'en servir pour effectuer une attaque de tir."
+  }
+ },
+ "Armure standard": {
+  "profile": {
+   "type": "Armure",
+   "portee": "–",
+   "kw": "−1 MODIFICATEUR BLESSURE"
+  },
+  "rule": null
+ },
+ "Armure renforcée": {
+  "profile": {
+   "type": "Armure",
+   "portee": "–",
+   "kw": "−2 MODIFICATEURS BLESSURE"
+  },
+  "rule": null
+ },
+ "Bouclier de tranchée": {
+  "profile": {
+   "type": "Bouclier",
+   "portee": "–",
+   "kw": "−1 MODIFICATEUR BLESSURE"
+  },
+  "rule": null
+ },
+ "Casque de combat": {
+  "profile": {
+   "type": "Équipement (casque)",
+   "portee": "–",
+   "kw": "IMMUNITÉ SHRAPNEL"
+  },
+  "rule": null
+ },
+ "Masque à gaz": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "IMMUNITÉ GAZ"
+  },
+  "rule": null
+ },
+ "Jumelles": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "–"
+  },
+  "rule": {
+   "title": "Observer le terrain",
+   "text": "Les figurines ennemies ne peuvent pas utiliser le mot-clé INFILTRATEUR pour se déployer à 16\" ou moins d'une figurine équipée de jumelles, sauf dans leur propre zone de déploiement."
+  }
+ },
+ "Instrument de musique": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "TENU"
+  },
+  "rule": {
+   "title": "Fanfare",
+   "text": "Ajoutez +1 DÉ aux jets de résolution risqués des figurines amies qui effectuent une ACTION de Course à 4\" ou moins d'une ou plusieurs figurines équipées d'un instrument de musique."
+  }
+ },
+ "Pelle": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "–"
+  },
+  "rule": {
+   "title": "Retranché",
+   "text": "Une figurine équipée d'une pelle qui commence la partie en terrain découvert a le mot-clé COUVERT jusqu'à ce qu'elle quitte sa position de départ. Elle peut aussi s'en servir comme arme de corps à corps à 2 mains, à la place de ses autres armes de corps à corps."
+  }
+ },
+ "Icône bénie": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "CONSOMMABLE"
+  },
+  "rule": {
+   "title": "Talisman",
+   "text": "Une fois par partie, quand un jet de résolution risqué d'une figurine dotée de cet équipement est un échec, vous pouvez déclarer qu'elle utilise son talisman : son activation ne prend pas fin."
+  }
+ },
+ "Relique sainte": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "BÉNI 1"
+  },
+  "rule": null
+ },
+ "Pilules de martyre": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "−1 DÉ BLESSURE, CONSOMMABLE, IMMUNITÉ PEUR"
+  },
+  "rule": {
+   "title": "Insensible à la douleur",
+   "text": "Quand vous déployez une figurine qui a des pilules de martyre, vous pouvez déclarer qu'elle les consomme. Si c'est le cas, jusqu'à la fin de la partie, la figurine a le mot-clé IMMUNITÉ PEUR et −1 DÉ BLESSURE est ajouté aux jets pour les attaques qui la touchent."
+  }
+ },
+ "Sanctuaire de combat": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "DÉPLOYABLE"
+  },
+  "rule": {
+   "title": "Lieu de culte",
+   "text": "Un sanctuaire de combat est représenté par un élément de terrain d'au moins ½\" de haut monté sur un socle de 40 mm (terrain infranchissable). Après avoir déployé une figurine qui a un sanctuaire de combat, vous pouvez aussi déployer le sanctuaire n'importe où entièrement dans votre zone de déploiement. Lors de la phase de moral, chaque sanctuaire ami sur le champ de bataille ajoute 3 au nombre de figurines de votre bande qui ne sont ni À terre ni Hors de combat, jusqu'à un bonus maximal de 9 figurines supplémentaires. Une fois déployée, la figurine n'est plus considérée comme portant le sanctuaire. Abattez-le ! : on peut attaquer un sanctuaire comme s'il s'agissait d'une figurine ennemie ; s'il est touché par une attaque ou pris dans le rayon d'une arme avec le mot-clé EXPLOSION, il est retiré du champ de bataille et de la fiche de bande."
+  }
+ },
+ "Munitions incendiaires": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "CONSOMMABLE, MUNITIONS (FEU)"
+  },
+  "rule": null
+ }
+};
+Object.assign(BATTLEKIT_PROFILES, {
+ "Cape d'Alamut": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "–"
+  },
+  "rule": {
+   "title": "Camouflage",
+   "text": "Le modificateur d'attaque de tir pour une cible à couvert est de −2 DÉS au lieu de −1 DÉ si la cible porte une cape d'Alamut."
+  }
+ },
+ "Marque infernale": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "IMMUNITÉ FEU"
+  },
+  "rule": null
+ },
+ "Couronne de feu infernal": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "–"
+  },
+  "rule": {
+   "title": "Flammes ardentes",
+   "text": "Quand une figurine dotée d'une couronne de feu infernal termine une activation, placez 1 MARQUEUR SANG à côté de chaque figurine ennemie située à 1\" ou moins d'elle, sauf les figurines ennemies avec le mot-clé IMMUNITÉ FEU."
+  }
+ },
+ "Contrat de vente d'âme": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "–",
+   "kw": "–"
+  },
+  "rule": {
+   "title": "Exode de feu",
+   "text": "Si une figurine dotée d'un contrat de vente d'âme est mise Hors de combat, avant de la retirer du champ de bataille, ajoutez 1 MARQUEUR SANG à chaque figurine ennemie située à 1\" ou moins d'elle. Les figurines avec le mot-clé IMMUNITÉ FEU ne sont pas affectées."
+  }
+ },
+ "Pelle de marid": {
+  "profile": {
+   "type": "Équipement",
+   "portee": "CàC",
+   "kw": "LOURD"
+  },
+  "rule": {
+   "title": "Retranché",
+   "text": "Une figurine équipée d'une pelle de marid qui commence la partie en terrain découvert a le mot-clé COUVERT jusqu'à ce qu'elle quitte sa position de départ. Elle peut aussi s'en servir comme arme de corps à corps à 2 mains, à la place de ses autres armes de corps à corps."
+  }
+ }
+});
+Object.keys(FACTIONS).forEach(function (fid) {
+  FACTIONS[fid].equipment.forEach(function (e) {
+    var bp = BATTLEKIT_PROFILES[e.name];
+    if (!bp || e.profile) return;
+    e.profile = bp.profile;
+    if (bp.rule && !e.rule) e.rule = bp.rule;
+  });
+});
+
 var unitById = {}, equipById = {}, powerById = {}, optById = {};
 Object.keys(FACTIONS).forEach(function (fid) {
   FACTIONS[fid].units.forEach(function (u) { unitById[u.id] = u; });
@@ -2450,7 +2945,7 @@ Object.keys(FACTIONS).forEach(function (fid) {
 });
 POWERS.forEach(function (p) { powerById[p.id] = p; });
 
-var state = { faction: null, sin: null, name: "Ma bande", roster: [], nextUid: 1, collapsed: {}, equipOpen: null, powersOpen: null, exportOpen: false, rulesOpen: false, kwDef: null, mode: "recruit", printOpen: false, view: "band", kwQuery: "", importOpen: false, importMsg: "", importOk: false, exportFmt: "text", pendingImport: null, gameIdx: 0, gameScroll: false, bandsOpen: false, mercOpen: false, confirmBox: null };
+var state = { faction: null, sin: null, name: "Ma bande", roster: [], nextUid: 1, collapsed: {}, equipOpen: null, powersOpen: null, exportOpen: false, rulesOpen: false, kwDef: null, mode: "recruit", printOpen: false, view: "band", eqQuery: "", eqCat: "all", eqFac: "all", kwQuery: "", importOpen: false, importMsg: "", importOk: false, exportFmt: "text", pendingImport: null, gameIdx: 0, gameScroll: false, bandsOpen: false, mercOpen: false, confirmBox: null };
 
 function save() {
   try {
@@ -2983,8 +3478,82 @@ function allKeywords() {
   MERCENARIES.forEach(function (m) { (m.keywords || []).forEach(add); });
   return Object.keys(map).map(function (k) { return map[k]; });
 }
+var FAC_SHORT = { antioche: "Nouvelle-Antioche", prusse: "Prusse", pelerins: "Pèlerins", affliction: "Sainte-Affliction", sultanat: "Sultanat", legions: "Légions", raidnaval: "Raideurs navals", graal: "Graal noir", cour: "Cour du Serpent" };
+function eqNorm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function eqGroups() {
+  var map = {}, order = [];
+  Object.keys(FACTIONS).forEach(function (fid) {
+    FACTIONS[fid].equipment.forEach(function (e) {
+      var key = e.name + "|" + e.cat;
+      if (!map[key]) { map[key] = { name: e.name, cat: e.cat, rep: e, avail: [] }; order.push(key); }
+      var g = map[key];
+      if (!g.rep.profile && e.profile) g.rep = e;
+      g.avail.push({ fid: fid, e: e });
+    });
+  });
+  var catOrder = ["tir", "cac", "grenade", "bouclier", "armure", "materiel"];
+  return order.map(function (k) { return map[k]; }).sort(function (a, b) {
+    var d = catOrder.indexOf(a.cat) - catOrder.indexOf(b.cat);
+    return d !== 0 ? d : a.name.localeCompare(b.name, "fr");
+  });
+}
+function eqAvailHtml(g) {
+  var lines = {}, order = [];
+  g.avail.forEach(function (a) {
+    var e = a.e;
+    var cost = e.cost != null ? e.cost + " ♛" : (e.glory != null ? e.glory + " ⊙" : "—");
+    var lim = e.limit != null ? " · limite " + e.limit : "";
+    var res = "";
+    if (e.res && e.res.length) res = " · réservé : " + e.res.map(function (r) { return r === "elite" ? "ÉLITES" : (unitById[r] ? unitById[r].name : r); }).join(", ");
+    var k = cost + lim + res;
+    if (!lines[k]) { lines[k] = []; order.push(k); }
+    lines[k].push(FAC_SHORT[a.fid] || FACTIONS[a.fid].name);
+  });
+  return order.map(function (k) { return "<div><b>" + esc(lines[k].join(", ")) + "</b> : " + esc(k) + "</div>"; }).join("");
+}
+function eqPage() {
+  var groups = eqGroups();
+  var cats = [["all", "Tout"], ["tir", "Armes de tir"], ["cac", "Corps à corps"], ["grenade", "Grenades"], ["bouclier", "Boucliers"], ["armure", "Armures"], ["materiel", "Matériel"]];
+  var h = '<section class="eqpage"><h2>Équipements</h2><p class="meta" style="margin:0 0 4px">' + groups.length + " équipements, avec leurs caractéristiques, leurs mots-clés (cliquables) et les factions qui peuvent les prendre. Les profils des armes communes viennent du compendium Trench Companion.</p>";
+  h += '<div class="eqbar"><input class="kwsearch" id="eqSearch" type="search" placeholder="Rechercher un équipement, un mot-clé, une règle…" value="' + esc(state.eqQuery) + '" />';
+  h += '<select id="eqFac"><option value="all">Toutes les factions</option>';
+  Object.keys(FACTIONS).forEach(function (fid) { h += '<option value="' + fid + '"' + (state.eqFac === fid ? " selected" : "") + ">" + esc(FAC_SHORT[fid] || FACTIONS[fid].name) + "</option>"; });
+  h += "</select></div>";
+  h += '<div class="eqchips">' + cats.map(function (c) { return '<button class="chip' + (state.eqCat === c[0] ? " on" : "") + '" data-act="eq-cat" data-cat="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>";
+  h += '<div class="eqgrid">';
+  groups.forEach(function (g) {
+    var e = g.rep, pf = e.profile;
+    var facs = g.avail.map(function (a) { return a.fid; });
+    var hay = eqNorm(g.name + " " + CATS[g.cat] + " " + (pf ? pf.type + " " + pf.portee + " " + pf.kw : "") + " " + (e.rule ? e.rule.title + " " + e.rule.text : "") + " " + facs.map(function (f) { return FAC_SHORT[f] || ""; }).join(" "));
+    var show = (state.eqCat === "all" || state.eqCat === g.cat) && (state.eqFac === "all" || facs.indexOf(state.eqFac) >= 0) && (!state.eqQuery || hay.indexOf(eqNorm(state.eqQuery).trim()) >= 0);
+    h += '<div class="eqcard" data-cat="' + g.cat + '" data-fac="' + facs.join(" ") + '" data-s="' + esc(hay) + '"' + (show ? "" : ' style="display:none"') + ">";
+    h += '<div class="eqh"><b>' + esc(g.name) + '</b> <span class="badge b-zinc">' + esc(CATS[g.cat]) + "</span> " + badges(e) + "</div>";
+    if (pf) {
+      h += '<div class="eqt">' + esc(pf.type) + (pf.portee && pf.portee !== "–" ? " · Portée " + esc(pf.portee) : "") + "</div>";
+      if (pf.kw && pf.kw !== "–") h += '<div class="eqkw">' + kwList(pf.kw) + "</div>";
+    } else {
+      h += '<div class="eqnone">Profil détaillé : voir Livre de Règles.</div>';
+    }
+    if (e.rule) h += '<div class="eqrule"><b>' + esc(e.rule.title) + " :</b> " + esc(e.rule.text) + "</div>";
+    if (e.flavor) h += "<details><summary>Description</summary><p>" + esc(e.flavor) + "</p></details>";
+    h += '<div class="eqav">' + eqAvailHtml(g) + "</div></div>";
+  });
+  h += '</div><p id="eqEmpty" class="meta" style="display:none;margin-top:14px">Aucun équipement ne correspond à cette recherche.</p></section>';
+  return h;
+}
+function applyEqFilter() {
+  var q = eqNorm(state.eqQuery).trim(), n = 0;
+  document.querySelectorAll(".eqcard").forEach(function (c) {
+    var okCat = state.eqCat === "all" || c.getAttribute("data-cat") === state.eqCat;
+    var okFac = state.eqFac === "all" || (" " + c.getAttribute("data-fac") + " ").indexOf(" " + state.eqFac + " ") >= 0;
+    var okQ = !q || (c.getAttribute("data-s") || "").indexOf(q) >= 0;
+    var ok = okCat && okFac && okQ; if (ok) n++;
+    c.style.display = ok ? "" : "none";
+  });
+  var em = document.getElementById("eqEmpty"); if (em) em.style.display = n ? "none" : "";
+}
 function tabBar() {
-  return '<div class="tabs"><button class="tabbtn' + (state.view !== "keywords" && state.view !== "solo" ? " on" : "") + '" data-act="tab-band">✠ Ma bande</button><button class="tabbtn' + (state.view === "keywords" ? " on" : "") + '" data-act="tab-kw">📖 Mots-clés</button><button class="tabbtn' + (state.view === "solo" ? " on" : "") + '" data-act="tab-solo">⚔ Mode solo</button></div>';
+  return '<div class="tabs"><button class="tabbtn' + (state.view !== "keywords" && state.view !== "equipment" ? " on" : "") + '" data-act="tab-band">✠ Ma bande</button><button class="tabbtn' + (state.view === "equipment" ? " on" : "") + '" data-act="tab-eq">🛡 Équipements</button><button class="tabbtn' + (state.view === "keywords" ? " on" : "") + '" data-act="tab-kw">📖 Mots-clés</button></div>';
 }
 function kwPage() {
   var list = allKeywords();
@@ -3079,7 +3648,7 @@ function markerCtl(entry, key, label, cls) {
 }
 function gameStep(d) {
   var n = state.roster.length;
-  if (state.printOpen || state.view === "keywords" || state.view === "solo" || state.mode !== "game" || n < 2) return;
+  if (state.printOpen || state.view !== "band" || state.mode !== "game" || n < 2) return;
   var j = Math.min(n - 1, Math.max(0, state.gameIdx + d));
   if (j === state.gameIdx) return;
   state.gameIdx = j;
@@ -3095,7 +3664,7 @@ function render() {
 
   var h = "";
   h += tabBar();
-  h += '<div style="' + (state.view === "keywords" || state.view === "solo" ? "display:none" : "") + '">';
+  h += '<div style="' + (state.view === "keywords" || state.view === "equipment" ? "display:none" : "") + '">';
   h += '<header class="top"><div class="headrow"><div><h1>' + (ART.emblems[f.id] ? '<img class="femblem" alt="" src="' + ART.emblems[f.id] + '" />' : "") + f.icon + " " + esc(f.name) + "</h1>";
   h += '<p class="sub">Trench Crusade · Bandes v4 (VF) · ' + esc(f.align) + " · Budget de " + f.budget + " ♛ (ducats)</p></div>";
   h += '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px"><input class="fname" data-act="rename-band" value="' + esc(state.name) + '" placeholder="Nom de la bande" style="width:190px" title="Nom de la bande" /> <button class="btn amber" data-act="toggle-bands">💾 Mes bandes</button></div>';
@@ -3256,7 +3825,7 @@ function render() {
           h += "<b>" + esc(it.name) + '</b> <span class="badge b-amber">' + (it.cost != null ? it.cost + " ♛" : it.glory + " ⊙") + '</span> <span class="badge b-zinc">' + CATS[it.cat] + "</span> " + badges(it);
           if (it.profile) h += '<div class="meta">' + esc(it.profile.type) + " · Portée " + esc(it.profile.portee) + ' · ' + kwList(it.profile.kw) + "</div>";
           if (it.rule) h += '<div class="meta"><b style="color:#b91c1c">' + esc(it.rule.title) + " :</b> " + esc(it.rule.text) + "</div>";
-          if (!it.specific) h += '<div class="meta" style="color:#6e6e78">Profil détaillé : voir Livre de Règles.</div>';
+          if (!it.specific && !it.profile) h += '<div class="meta" style="color:#6e6e78">Profil détaillé : voir Livre de Règles.</div>';
           h += "</div>";
         });
       }
@@ -3327,7 +3896,7 @@ function render() {
   h += "</main></div>";
   h += "</div>";
   if (state.view === "keywords") h += kwPage();
-  if (state.view === "solo") h += soloPage();
+  if (state.view === "equipment") h += eqPage();
   h += '<footer>Données issues de « Bandes de Trench Crusade » v4 (édition française) — outil d\u2019aide au recrutement pour usage personnel. Les profils des armes communes figurent dans le Livre de Règles. La bande est sauvegardée automatiquement dans ce navigateur. Les objets payés en Points de Gloire (⊙) et les mercenaires ne sont pas achetables à la création de bande (référence uniquement).</footer>';
 
   if (state.exportOpen) {
@@ -3575,25 +4144,9 @@ document.addEventListener("click", function (ev) {
     }
     case "open-export": state.exportOpen = true; break;
     case "tab-band": state.view = "band"; break;
-    case "tab-solo": state.view = "solo"; state.gameScroll = false; break;
-    case "solo-round": solo.done = []; solo.inf = {}; solo.cur = null; solo.A = {}; solo.agr = soloD6(); solo.ag = solo.agr <= 2 ? 1 : solo.agr <= 4 ? 2 : 3; soloSave(); break;
-    case "solo-obj": solo.obj = SOLO_OBJ[soloD6() - 1]; soloSave(); break;
-    case "solo-pick": soloActivate(uid); soloSave(); break;
-    case "solo-rand": {
-      soloPickRandom(); soloSave();
-      break;
-    }
-    case "solo-ans": solo.A[el.getAttribute("data-k")] = el.getAttribute("data-v") === "1"; break;
-    case "solo-end": if (solo.cur !== null) solo.done.push(solo.cur); solo.cur = null; solo.A = {}; soloSave(); break;
-    case "solo-mk": {
-      var sb2 = soloBand(), en2 = sb2 ? soloEntry(sb2, uid) : null;
-      if (en2) { var m2 = soloMk(en2), kk = el.getAttribute("data-k"); m2[kk] = Math.max(0, Math.min(20, m2[kk] + parseInt(el.getAttribute("data-d"), 10))); }
-      soloSave();
-      break;
-    }
-    case "solo-reset": solo.mk = {}; solo.inf = {}; solo.done = []; solo.cur = null; solo.A = {}; solo.ag = 0; solo.agr = 0; solo.obj = ""; solo.note = []; soloSave(); break;
-    case "solo-cancel": solo.cur = null; solo.A = {}; break;
     case "tab-kw": state.view = "keywords"; state.gameScroll = false; break;
+    case "tab-eq": state.view = "equipment"; state.gameScroll = false; break;
+    case "eq-cat": state.eqCat = el.getAttribute("data-cat") || "all"; break;
     case "export-fmt": state.exportFmt = el.getAttribute("data-fmt") === "json" ? "json" : "text"; break;
     case "open-print": state.printOpen = true; break;
     case "close-print": state.printOpen = false; break;
@@ -3635,7 +4188,11 @@ document.addEventListener("click", function (ev) {
   render();
 });
 
+document.addEventListener("change", function (ev) {
+  if (ev.target && ev.target.id === "eqFac") { state.eqFac = ev.target.value; applyEqFilter(); }
+});
 document.addEventListener("input", function (ev) {
+  if (ev.target && ev.target.id === "eqSearch") { state.eqQuery = ev.target.value; applyEqFilter(); return; }
   var ks = ev.target && ev.target.id === "kwSearch" ? ev.target : null;
   if (ks) {
     state.kwQuery = ks.value;
@@ -3682,227 +4239,6 @@ document.addEventListener("touchend", function (ev) {
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) gameStep(dx < 0 ? 1 : -1);
 }, { passive: true });
 
-// ================= MODE SOLO (IA adverse) =================
-var SOLO_KEY = "tc-solo-v1";
-var SOLO_TEMP = {
-  pelerins: { prio: "bless", retreat: "never", charge: "always", shoot: "after", note: "Fanatiques : priorité d’activation aux figurines avec Bénédiction." },
-  affliction: { retreat: "never", charge: "always", shoot: "after", note: "Procession : martyrs et lépreux, jamais de retraite." },
-  legions: { spend: true, retreat: "never", charge: "always", shoot: "after", note: "Brutales : cible la plus blessée en priorité, dépense le Sang dès qu’il donne un avantage." },
-  graal: { retreat: "d6", charge: "aggro", shoot: "first", note: "Les sacrifiables avancent en premier, les fragiles restent à couvert." },
-  sultanat: { retreat: "always", charge: "weak", shoot: "first", note: "Mobile : cherche un flanc ou un couvert après son action." },
-  antioche: { retreat: "always", charge: "aggro", shoot: "first", note: "Disciplinée : avance de couvert en couvert." },
-  prusse: { retreat: "d6", charge: "always", shoot: "after", note: "Assaut en tranchée : charge dès qu’un ennemi est à portée." },
-  raidnaval: { retreat: "d6", charge: "always", shoot: "first", note: "Raiders : tirent en approchant, puis abordent. Les INFILTRATEURS se déploient hors de la ligne de vue." },
-  cour: { retreat: "d6", charge: "aggro", shoot: "first", note: "" }
-};
-var SOLO_T = { mel: "Mêlée", poly: "Polyvalent", tir: "Tireur", fra: "Fragile / support" };
-var SOLO_AG = ["", "Prudent", "Normal", "Offensif"];
-var SOLO_OBJ = ["Marqueur central", "Marqueur le plus proche de ta bande", "Zone de déploiement du joueur", "Marqueur le plus éloigné de l’IA", "Figurine la plus avancée du joueur", "Couvert central"];
-var solo = { sel: "", imported: [], over: {}, temper: {}, done: [], ag: 0, agr: 0, obj: "", cur: null, A: {}, msg: "", mk: {}, inf: {}, note: [] };
-function soloLoad() {
-  try {
-    var d = JSON.parse(localStorage.getItem(SOLO_KEY));
-    if (d) { solo.sel = d.sel || ""; solo.imported = d.imported || []; solo.over = d.over || {}; solo.temper = d.temper || {}; solo.done = d.done || []; solo.ag = d.ag || 0; solo.agr = d.agr || 0; solo.obj = d.obj || ""; solo.mk = d.mk || {}; }
-  } catch (e) {}
-}
-function soloSave() {
-  try { localStorage.setItem(SOLO_KEY, JSON.stringify({ sel: solo.sel, imported: solo.imported, over: solo.over, temper: solo.temper, done: solo.done, ag: solo.ag, agr: solo.agr, obj: solo.obj, mk: solo.mk })); } catch (e) {}
-}
-function soloD6() { return 1 + Math.floor(Math.random() * 6); }
-function soloBands() {
-  var l = [];
-  if (state.faction && state.roster.length) l.push({ key: "cur", label: "Bande actuelle : " + state.name, band: { name: state.name, faction: state.faction, roster: state.roster } });
-  var bs = getBands();
-  Object.keys(bs).forEach(function (id) {
-    var b = bs[id];
-    if (b && b.roster && b.roster.length && FACTIONS[b.faction]) l.push({ key: "s:" + id, label: "Mes bandes : " + b.name, band: b });
-  });
-  solo.imported.forEach(function (b, i) { l.push({ key: "i:" + i, label: "Importée : " + b.name, band: b }); });
-  return l;
-}
-function soloBand() {
-  var r = null;
-  soloBands().forEach(function (x) { if (x.key === solo.sel) r = x.band; });
-  return r;
-}
-function soloRoster(b) { return b.roster.filter(function (e) { return e && unitById[e.unitId]; }); }
-function soloTemper(fid) {
-  var base = SOLO_TEMP[fid] || SOLO_TEMP.cour, o = solo.temper[fid] || {};
-  return { retreat: o.retreat || base.retreat, charge: o.charge || base.charge, shoot: o.shoot || base.shoot, note: base.note, prio: base.prio, spend: base.spend };
-}
-function soloWeapons(en, cats) {
-  var out = [];
-  (en.equip || []).forEach(function (id) { var e = equipById[id]; if (e && cats.indexOf(e.cat) >= 0) out.push(e.name); });
-  var u = unitById[en.unitId], fx = u && u.fixedEquipment ? (Array.isArray(u.fixedEquipment) ? u.fixedEquipment : [u.fixedEquipment]) : [];
-  fx.forEach(function (fe) {
-    var t = fe.profile && fe.profile.type ? String(fe.profile.type).toLowerCase() : "";
-    var isT = t.indexOf("tir") >= 0 || t.indexOf("distance") >= 0;
-    if ((isT && (cats.indexOf("tir") >= 0)) || (!isT && cats.indexOf("cac") >= 0)) out.push(fe.name);
-  });
-  return out;
-}
-function soloType(en, bkey) {
-  var o = solo.over[bkey + ":" + en.uid];
-  if (o) return o;
-  var tir = soloWeapons(en, ["tir", "grenade"]).length > 0, cac = soloWeapons(en, ["cac"]).length > 0;
-  return tir && cac ? "poly" : tir ? "tir" : "mel";
-}
-function soloEntry(b, uid) { return soloRoster(b).filter(function (e) { return e.uid === uid; })[0]; }
-function soloMk(en) {
-  var k = solo.sel + ":" + en.uid;
-  if (!solo.mk[k]) solo.mk[k] = { blood: en.blood || 0, bless: en.bless || 0, infect: en.infect || 0 };
-  return solo.mk[k];
-}
-function soloMkHtml(en) {
-  var mk = soloMk(en), L = { blood: "Sang", bless: "Bénéd.", infect: "Infect." };
-  return ["blood", "bless", "infect"].map(function (k) {
-    var b = '" data-act="solo-mk" data-uid="' + en.uid + '" data-k="' + k + '" data-d=';
-    return '<span class="mk"><button class="btn' + b + '"-1">−</button> ' + L[k] + " <b>" + mk[k] + '</b> <button class="btn' + b + '"1">+</button></span>';
-  }).join(" ");
-}
-function soloActivate(uid) {
-  solo.cur = uid; solo.A = {}; solo.note = [];
-  var b = soloBand(), en = b ? soloEntry(b, uid) : null;
-  if (!en) return;
-  var mk = soloMk(en);
-  (unitById[en.unitId].keywords || []).forEach(function (k) {
-    var m = /^RÉGÉNÉRATION\s*\(?\s*(\d+)/i.exec(k);
-    if (m && mk.blood > 0) { var x = Math.min(mk.blood, +m[1]); mk.blood -= x; solo.note.push("Régénération : −" + x + " marqueur(s) Sang avant ses actions."); }
-  });
-  if (mk.infect > 0 && !solo.inf[uid]) { mk.infect++; solo.inf[uid] = 1; solo.note.push("Infection : +1 marqueur Infection avant ses actions (règle)."); }
-}
-function soloPickRandom() {
-  var b = soloBand();
-  if (!b) return;
-  var l = soloRoster(b).filter(function (e) { return solo.done.indexOf(e.uid) < 0; });
-  if (soloTemper(b.faction).prio === "bless") {
-    var p = l.filter(function (e) { return soloMk(e).bless > 0; });
-    if (p.length) l = p;
-  }
-  if (l.length) soloActivate(l[Math.floor(Math.random() * l.length)].uid);
-}
-function soloDecide(en, band) {
-  var mk = soloMk(en), w = mk.blood + mk.infect, bl = mk.bless > 0, f = soloTemper(band.faction), A = solo.A, a = solo.ag || 2, ty = soloType(en, solo.sel), rg = ty !== "mel";
-  var tirW = soloWeapons(en, ["tir", "grenade"]).join(", ") || "arme de tir", cacW = soloWeapons(en, ["cac"]).join(", ") || "corps à corps";
-  var hurt = w >= 2 && !bl && f.retreat !== "never";
-  var Q = function (k, t) { return { q: k, t: t }; }, R = function (t, d) { return { r: t, d: d }; };
-  if (A.contact === undefined) return Q("contact", "Au contact d’un ennemi ?");
-  if (A.contact) {
-    if (bl) return R("Corps à corps", "Sous Bénédiction : elle ne recule pas et attaque la cible prioritaire (" + cacW + ").");
-    var auto = w >= 2;
-    if (auto) A.danger = true;
-    if (A.danger === undefined) return Q("danger", "En danger (blessée ou en infériorité) ?");
-    if (!A.danger || f.retreat === "never") return R("Corps à corps", "Attaque la cible prioritaire (" + cacW + ").");
-    if (f.retreat === "always") return R("Se désengager", (auto ? "Marqueurs Sang + Infection : " + w + ". " : "") + "Recule vers un couvert, si possible hors de portée de charge.");
-    A.r = A.r || soloD6();
-    if (auto) A.r = Math.min(6, A.r + 1);
-    return A.r >= 5 ? R("Se désengager", "Dé " + A.r + " : elle recule vers un couvert.") : R("Corps à corps", "Dé " + A.r + " : elle tient sa position et attaque (" + cacW + ").");
-  }
-  var sh = function () {
-    if (!rg) return;
-    if (A.vis === undefined) return Q("vis", "Une cible visible à portée de tir ?");
-    if (A.vis) return R("Tirer", "Vise la cible prioritaire (" + tirW + ").");
-  };
-  var ch = function () {
-    if (ty === "fra" || hurt) return;
-    if (A.chg === undefined) return Q("chg", "Une charge est possible sur un ennemi ?");
-    if (!A.chg) return;
-    var need = ty === "tir" ? 3 : f.charge === "always" ? 1 : 2;
-    if (bl) need = Math.max(1, need - 1);
-    if (a < need) return;
-    if (f.charge === "weak" && a < 3) {
-      if (A.weak === undefined) return Q("weak", "La cible est-elle blessée ou isolée ?");
-      if (!A.weak) return;
-    }
-    return R("Charger", "Charge la cible prioritaire (" + cacW + ").");
-  };
-  var steps = f.shoot === "first" ? [sh, ch] : [ch, sh];
-  for (var i = 0; i < steps.length; i++) { var x = steps[i](); if (x) return x; }
-  var mv = unitById[en.unitId].profile && unitById[en.unitId].profile.m ? " Mouvement : " + unitById[en.unitId].profile.m + "." : "";
-  return ty === "fra" || hurt ? R("Rester à couvert", (hurt ? "Blessée (Sang + Infection : " + w + ") : " : "") + "va vers le couvert le plus proche, loin des ennemis." + mv) : R("Avancer", "Vers : l’objectif de l’IA, sinon le couvert le plus proche, sinon l’ennemi le plus proche." + mv);
-}
-function soloOpts(o, v) {
-  return Object.keys(o).map(function (k) { return '<option value="' + k + '"' + (k === v ? " selected" : "") + ">" + esc(o[k]) + "</option>"; }).join("");
-}
-function soloPage() {
-  var bands = soloBands(), band = soloBand(), h = '<div class="solo">';
-  h += '<div class="panel"><h2>⚔ Mode solo — bande adverse (IA)</h2><div class="row"><select id="solo-sel"><option value="">— choisir une bande —</option>';
-  bands.forEach(function (x) { h += '<option value="' + esc(x.key) + '"' + (x.key === solo.sel ? " selected" : "") + ">" + esc(x.label) + "</option>"; });
-  h += '</select></div><div class="row"><span class="mut">Ou importer un JSON de bande :</span><input type="file" id="solo-file" accept=".json,application/json"></div>';
-  if (solo.msg) h += '<div class="imp-ok">' + esc(solo.msg) + "</div>";
-  if (band) {
-    var f = soloTemper(band.faction), ros = soloRoster(band);
-    h += '<p><b>' + esc(FACTIONS[band.faction].name) + "</b>" + (f.note ? ' <span class="mut">— ' + esc(f.note) + "</span>" : "") + "</p>";
-    h += '<div class="row"><span class="mut">Tempérament :</span>';
-    h += '<select class="solo-tp" data-k="retreat" data-fid="' + band.faction + '">' + soloOpts({ never: "Ne recule jamais", d6: "Recule sur 5-6 (1d6)", always: "Recule si en danger" }, f.retreat) + "</select>";
-    h += '<select class="solo-tp" data-k="charge" data-fid="' + band.faction + '">' + soloOpts({ always: "Charge dès que possible", aggro: "Charge si agressivité normale+", weak: "Charge si cible faible" }, f.charge) + "</select>";
-    h += '<select class="solo-tp" data-k="shoot" data-fid="' + band.faction + '">' + soloOpts({ first: "Tire avant de charger", after: "Charge avant de tirer" }, f.shoot) + "</select></div><ul>";
-    ros.forEach(function (en) {
-      var ty = soloType(en, solo.sel), ov = solo.over[solo.sel + ":" + en.uid] || "";
-      h += "<li><span><b>" + esc(en.name) + '</b> <span class="mut">' + esc(unitById[en.unitId].name) + "</span></span>";
-      h += '<select class="solo-ov" data-uid="' + en.uid + '"><option value=""' + (ov ? "" : " selected") + ">Auto : " + SOLO_T[soloType(en, "x:none")] + "</option>" + soloOpts(SOLO_T, ov) + "</select></li>";
-    });
-    h += "</ul></div>";
-    var left = ros.filter(function (e) { return solo.done.indexOf(e.uid) < 0; });
-    h += '<div class="panel"><h2>Round</h2><div class="row"><button class="btn amber" data-act="solo-round">Nouveau round</button><button class="btn" data-act="solo-obj">Objectif de l’IA</button><button class="btn" data-act="solo-reset" title="Remet à zéro round, objectif et marqueurs">Réinitialiser la partie</button></div>';
-    h += "<p>" + (solo.ag ? "Agressivité : <b>" + SOLO_AG[solo.ag] + '</b> <span class="mut">(dé ' + solo.agr + ")</span>" : '<span class="mut">Lance un round pour tirer l’agressivité.</span>') + (solo.obj ? "<br>Objectif : <b>" + esc(solo.obj) + "</b>" : "") + "</p>";
-    if (solo.cur === null) {
-      h += '<div class="row"><button class="btn amber" data-act="solo-rand"' + (left.length ? "" : " disabled") + ">Figurine au hasard</button></div><ul>";
-      ros.forEach(function (e) {
-        var dn = solo.done.indexOf(e.uid) >= 0;
-        h += "<li><span><b>" + esc(e.name) + "</b><br>" + soloMkHtml(e) + '</span><button class="btn" data-act="solo-pick" data-uid="' + e.uid + '"' + (dn ? " disabled" : "") + ">" + (dn ? "✔ Fait" : "Activer") + "</button></li>";
-      });
-      h += "</ul>" + (ros.length && !left.length ? '<p class="mut">Toutes les figurines ont agi.</p>' : "");
-    }
-    h += "</div>";
-    if (solo.cur !== null) {
-      var cu = ros.filter(function (e) { return e.uid === solo.cur; })[0];
-      if (cu) {
-        var x = soloDecide(cu, band);
-        h += '<div class="panel"><h2>Activation : ' + esc(cu.name) + '</h2><div class="row">' + soloMkHtml(cu) + "</div>";
-        solo.note.forEach(function (n) { h += '<p class="mut">⚑ ' + esc(n) + "</p>"; });
-        if (x.q) h += '<p class="big">' + x.t + '</p><button class="btn amber" data-act="solo-ans" data-k="' + x.q + '" data-v="1">Oui</button> <button class="btn" data-act="solo-ans" data-k="' + x.q + '" data-v="0">Non</button>';
-        else h += '<div class="res"><p class="big">' + x.r + "</p><p>" + esc(x.d) + '</p><p class="mut">Cible prioritaire : 1) blessée 2) la plus proche 3) la plus dangereuse 4) égalité : 1d6 pair/impair.</p>' + (soloTemper(band.faction).spend && soloMk(cu).blood > 0 ? '<p class="mut">Sang : dépense les marqueurs dès qu’ils donnent un avantage.</p>' : "") + '</div><button class="btn amber" data-act="solo-end">Terminer l’activation</button>';
-        h += ' <button class="btn" data-act="solo-cancel">Annuler</button></div>';
-      }
-    }
-  } else h += '<p class="mut">Choisis ou importe une bande pour lancer la partie.</p></div>';
-  return h + "</div>";
-}
-function soloImport(text) {
-  var res = parseImport(text);
-  if (res.error) { solo.msg = res.error; render(); return; }
-  var first = null;
-  res.bands.forEach(function (b) {
-    var idx = -1;
-    solo.imported.forEach(function (x, i) { if (x.name === b.name) idx = i; });
-    if (idx < 0) { solo.imported.push(b); idx = solo.imported.length - 1; } else solo.imported[idx] = b;
-    if (first === null) first = idx;
-  });
-  solo.sel = "i:" + first; solo.done = []; solo.cur = null; solo.A = {};
-  solo.msg = "✔ " + res.bands.length + " bande(s) importée(s)." + (res.skipped ? " " + res.skipped + " figurine(s) inconnue(s) ignorée(s)." : "");
-  soloSave(); render();
-}
-document.addEventListener("change", function (ev) {
-  var t = ev.target;
-  if (!t) return;
-  if (t.id === "solo-sel") { solo.sel = t.value; solo.done = []; solo.cur = null; solo.A = {}; solo.msg = ""; soloSave(); render(); }
-  else if (t.id === "solo-file" && t.files && t.files[0]) {
-    var fr = new FileReader();
-    fr.onload = function () { soloImport(String(fr.result)); };
-    fr.readAsText(t.files[0]);
-  } else if (t.className === "solo-ov") {
-    var k = solo.sel + ":" + t.getAttribute("data-uid");
-    if (t.value) solo.over[k] = t.value; else delete solo.over[k];
-    soloSave(); render();
-  } else if (t.className === "solo-tp") {
-    var fid = t.getAttribute("data-fid");
-    solo.temper[fid] = solo.temper[fid] || {};
-    solo.temper[fid][t.getAttribute("data-k")] = t.value;
-    soloSave(); render();
-  }
-});
-
 // ================= DÉMARRAGE =================
 try {
   var fb = document.getElementById("js-fallback");
@@ -3910,7 +4246,6 @@ try {
 } catch (e0) {}
 try {
   load();
-  soloLoad();
   render();
 } catch (err) {
   try {
