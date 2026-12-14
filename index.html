@@ -192,6 +192,14 @@
     .ppage:last-child { break-after: auto; page-break-after: auto; }
     .pcard { border-color: #666; }
   }
+  table.eqg { table-layout: fixed; }
+  table.eqg th, table.eqg td { font-size: 12.5px; }
+  table.eqg td { font-weight: 500; vertical-align: middle; border-top: 1px solid #e2dccd; }
+  table.eqg th:nth-child(1) { width: 24%; text-align: left; padding-left: 10px; }
+  table.eqg th:nth-child(2) { width: 12%; }
+  table.eqg th:nth-child(3) { width: 12%; }
+  table.eqg td.n { text-align: left; font-weight: 700; color: #7c2d12; padding-left: 10px; font-family: Georgia, serif; font-size: 13.5px; }
+  table.eqg td.k { text-align: left; line-height: 1.9; }
   .eqpage h2 { font-family: Georgia, serif; color: #7c2d12; margin: 0 0 4px; }
   .eqbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 8px; }
   .eqbar .kwsearch { flex: 1; min-width: 220px; max-width: 460px; }
@@ -3588,6 +3596,20 @@ function kwPage() {
   });
   return h + "</section>";
 }
+function eqGameTable(unit, entry) {
+  var rows = [];
+  if (unit.fixedEquipment) (Array.isArray(unit.fixedEquipment) ? unit.fixedEquipment : [unit.fixedEquipment]).forEach(function (x) { rows.push({ name: x.name, pf: x.profile || profByName(x.name), rule: x.rule || null }); });
+  (entry.equip || []).forEach(function (id) { var it = equipById[id]; if (it) rows.push({ name: it.name, pf: it.profile || profByName(it.name), rule: it.rule || null }); });
+  if (!rows.length) return "";
+  var h = '<div class="sec">Équipement</div><table class="prof eqg"><tr><th>Équipement</th><th>Type</th><th>Portée</th><th>Mots-clés</th></tr>';
+  rows.forEach(function (r) {
+    var pf = r.pf;
+    h += '<tr><td class="n">' + esc(r.name) + "</td><td>" + (pf && pf.type ? esc(pf.type) : "–") + "</td><td>" + (pf && pf.portee && pf.portee !== "–" ? esc(pf.portee) : "–") + '</td><td class="k">' + (pf && pf.kw && pf.kw !== "–" ? kwList(pf.kw) : "–") + "</td></tr>";
+  });
+  h += "</table>";
+  rows.forEach(function (r) { if (r.rule) h += '<p class="rule"><b>✠ ' + esc(r.rule.title) + " :</b> " + esc(r.rule.text) + "</p>"; });
+  return h;
+}
 function eqKwNames(unit, entry) {
   var have = {}, out = [];
   (unit.keywords || []).forEach(function (k) { have[k] = true; });
@@ -3811,6 +3833,7 @@ function render() {
       h += eqKwBadges(unit, entry);
       h += "</div>";
       if (unit.constraint) h += '<p class="rule"><b>† ' + esc(unit.constraint) + "</b></p>";
+      if (state.mode === "game") h += eqGameTable(unit, entry);
 
       if (unit.capacities) {
         h += '<div class="sec">Capacités</div>';
@@ -3823,7 +3846,7 @@ function render() {
         else h += '<p class="rule" style="color:#6e6e78">Sélectionnez le péché capital de la bande pour révéler l\u2019aura.</p>';
       }
 
-      h += fixedEquipHtml(unit);
+      if (state.mode !== "game") h += fixedEquipHtml(unit);
 
       if (unit.options && unit.options.length) {
         h += '<div class="sec">Améliorations (' + c.opts + " ♛)</div>";
@@ -3845,9 +3868,9 @@ function render() {
         }
       }
 
-      h += '<div class="sec">Équipement (' + c.equip + " ♛)" + (state.mode === "game" ? "" : ' <button class="btn" style="float:right" data-act="toggle-equip" data-uid="' + entry.uid + '">' + (state.equipOpen === entry.uid ? "Fermer l'armurerie" : "+ Ajouter de l'équipement") + "</button>") + "</div>";
-      if (unit.equipNote) h += '<p class="meta">' + esc(unit.equipNote) + "</p>";
-      if ((entry.equip || []).length) {
+      if (state.mode !== "game") h += '<div class="sec">Équipement (' + c.equip + " ♛)" + (state.mode === "game" ? "" : ' <button class="btn" style="float:right" data-act="toggle-equip" data-uid="' + entry.uid + '">' + (state.equipOpen === entry.uid ? "Fermer l'armurerie" : "+ Ajouter de l'équipement") + "</button>") + "</div>";
+      if (unit.equipNote && state.mode !== "game") h += '<p class="meta">' + esc(unit.equipNote) + "</p>";
+      if (state.mode !== "game" && (entry.equip || []).length) {
         entry.equip.forEach(function (id, i) {
           var it = equipById[id];
           if (!it) return;
@@ -3927,7 +3950,7 @@ function render() {
   h += "</div>";
   if (state.view === "keywords") h += kwPage();
   if (state.view === "equipment") h += eqPage();
-  h += '<footer>Données issues de « Bandes de Trench Crusade » v4 (édition française) — outil d\u2019aide au recrutement pour usage personnel. Les profils des armes communes figurent dans le Livre de Règles. La bande est sauvegardée automatiquement dans ce navigateur. Les objets payés en Points de Gloire (⊙) et les mercenaires ne sont pas achetables à la création de bande (référence uniquement).</footer>';
+  h += '<footer>Données issues de « Bandes de Trench Crusade » v4 (édition française) — outil d\u2019aide au recrutement pour usage personnel. Les profils des armes communes figurent dans le Livre de Règles. La bande est sauvegardée automatiquement dans ce navigateur. Les objets payés en Points de Gloire (⊙) et les mercenaires ne sont pas achetables à la création de bande (référence uniquement). <span class="ver">Version du 13/12/2026 · tableau d’équipement en mode jeu</span></footer>';
 
   if (state.exportOpen) {
     h += '<div class="modal-bg" data-act="close-export"><div class="modal" data-act="stop"><div class="mh">';
