@@ -1,8 +1,9 @@
 // Service worker : fonctionnement hors ligne.
-// Stratégie « réseau d'abord » : en ligne, la dernière version est chargée et mise en cache ;
-// hors ligne, la dernière version mise en cache est utilisée.
+// Stratégie « réseau d'abord » : en ligne, la dernière version est TOUJOURS redemandée au serveur
+// (le cache HTTP du navigateur est contourné) puis mise en cache ; hors ligne, la dernière version
+// mise en cache est utilisée.
 // Pour forcer une mise à jour du cache, changer le numéro de version ci-dessous.
-const CACHE = "tc-bande-v2";
+const CACHE = "tc-bande-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -17,7 +18,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE)
       // un fichier introuvable ne doit pas empêcher l'installation du service worker
-      .then((cache) => Promise.all(ASSETS.map((url) => cache.add(url).catch(() => null))))
+      .then((cache) => Promise.all(ASSETS.map((url) => cache.add(new Request(url, { cache: "reload" })).catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });
@@ -35,7 +36,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   if (new URL(req.url).origin !== self.location.origin) return;
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
