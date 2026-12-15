@@ -192,6 +192,12 @@
     .ppage:last-child { break-after: auto; page-break-after: auto; }
     .pcard { border-color: #666; }
   }
+  .photoRow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 10px; }
+  .phprev { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid #d4ccba; background: #fff; flex: none; }
+  .phprev.empty { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #6e6e78; text-align: center; padding: 6px; box-sizing: border-box; }
+  .phbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+  label.btn { cursor: pointer; display: inline-block; }
+  .phmsg { font-size: 12px; color: #b91c1c; margin-top: 4px; }
   table.eqg { table-layout: fixed; }
   table.eqg th, table.eqg td { font-size: 12.5px; }
   table.eqg td { font-weight: 500; vertical-align: middle; border-top: 1px solid #e2dccd; }
@@ -2976,7 +2982,7 @@ function load() {
       state.faction = d.faction && FACTIONS[d.faction] ? d.faction : (d.roster.length ? "cour" : null);
       state.name = d.name || "Ma bande";
       state.sin = d.sin || null;
-      state.roster = d.roster.map(function (e) { return { uid: e.uid, unitId: e.unitId, name: e.name, equip: e.equip || [], powers: e.powers || [], opts: e.opts || [], blood: e.blood || 0, bless: e.bless || 0, infect: e.infect || 0 }; });
+      state.roster = d.roster.map(function (e) { return { uid: e.uid, unitId: e.unitId, name: e.name, equip: e.equip || [], powers: e.powers || [], opts: e.opts || [], blood: e.blood || 0, bless: e.bless || 0, infect: e.infect || 0, photo: e.photo || null }; });
       state.nextUid = d.nextUid || (state.roster.length + 1);
     }
   } catch (e) {}
@@ -3291,7 +3297,7 @@ function buildJson() {
 function normEntry(e, uid) {
   var n = function (v) { v = parseInt(v, 10); return isNaN(v) ? 0 : Math.max(0, Math.min(99, v)); };
   var arr = function (a) { return Array.isArray(a) ? JSON.parse(JSON.stringify(a)) : []; };
-  return { uid: uid, unitId: e.unitId, name: typeof e.name === "string" && e.name ? e.name : unitById[e.unitId].name, equip: arr(e.equip), powers: arr(e.powers), opts: arr(e.opts), blood: n(e.blood), bless: n(e.bless), infect: n(e.infect) };
+  return { uid: uid, unitId: e.unitId, name: typeof e.name === "string" && e.name ? e.name : unitById[e.unitId].name, equip: arr(e.equip), powers: arr(e.powers), opts: arr(e.opts), blood: n(e.blood), bless: n(e.bless), infect: n(e.infect), photo: e.photo && PHOTOS[e.photo] ? e.photo : null };
 }
 function factionOfUnit(unitId) {
   var found = null;
@@ -3596,6 +3602,59 @@ function kwPage() {
   });
   return h + "</section>";
 }
+var PHOTO_KEY = "tc-photos-v1";
+var PHOTOS = {};
+try { PHOTOS = JSON.parse(localStorage.getItem(PHOTO_KEY) || "{}") || {}; } catch (e) { PHOTOS = {}; }
+function photoFor(entry) { return entry && entry.photo && PHOTOS[entry.photo] ? PHOTOS[entry.photo] : null; }
+function savePhotos() {
+  // supprime les photos qui ne servent plus (bande en cours + bandes sauvegardées)
+  var used = {};
+  state.roster.forEach(function (e) { if (e.photo) used[e.photo] = true; });
+  try { var bs = getBands(); Object.keys(bs).forEach(function (k) { (bs[k].roster || []).forEach(function (e) { if (e.photo) used[e.photo] = true; }); }); } catch (e) {}
+  Object.keys(PHOTOS).forEach(function (id) { if (!used[id]) delete PHOTOS[id]; });
+  try { localStorage.setItem(PHOTO_KEY, JSON.stringify(PHOTOS)); return true; } catch (e) { return false; }
+}
+function resizePhoto(file, cb) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () {
+    var max = 640, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+    var cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    cb(cv.toDataURL("image/jpeg", 0.76));
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
+  img.src = url;
+}
+function setEntryPhoto(uid, file) {
+  var entry = state.roster.filter(function (e) { return String(e.uid) === String(uid); })[0];
+  if (!entry || !file) return;
+  resizePhoto(file, function (data) {
+    if (!data) { state.photoMsg = "Cette image n’a pas pu être lue."; render(); return; }
+    var id = "ph" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+    var old = entry.photo;
+    PHOTOS[id] = data; entry.photo = id;
+    if (!savePhotos()) {
+      delete PHOTOS[id]; entry.photo = old || null;
+      state.photoMsg = "Espace de stockage du navigateur plein : supprimez des photos ou des bandes sauvegardées.";
+      render(); return;
+    }
+    state.photoMsg = "";
+    save(); render();
+  });
+}
+function photoBlockHtml(entry) {
+  var ph = photoFor(entry);
+  var h = '<div class="sec">Photo de ma figurine</div><div class="photoRow">';
+  h += ph ? '<img class="phprev" alt="Photo de la figurine" src="' + ph + '" />' : '<div class="phprev empty">Aucune photo</div>';
+  h += '<div class="phbtns"><label class="btn amber">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" data-photo-uid="' + entry.uid + '" hidden /></label>';
+  h += '<label class="btn">🖼 Choisir un fichier<input type="file" accept="image/*" data-photo-uid="' + entry.uid + '" hidden /></label>';
+  if (ph) h += '<button class="btn" data-act="photo-del" data-uid="' + entry.uid + '">🗑 Retirer la photo</button>';
+  h += "</div></div>";
+  if (state.photoMsg) h += '<div class="phmsg">' + esc(state.photoMsg) + "</div>";
+  return h;
+}
 function eqGameTable(unit, entry) {
   var rows = [];
   if (unit.fixedEquipment) (Array.isArray(unit.fixedEquipment) ? unit.fixedEquipment : [unit.fixedEquipment]).forEach(function (x) { rows.push({ name: x.name, pf: x.profile || profByName(x.name), rule: x.rule || null }); });
@@ -3799,7 +3858,8 @@ function render() {
     h += '<section class="fiche">';
     h += '<div class="fhead" data-act="toggle-expand" data-uid="' + entry.uid + '">';
     h += '<span class="fnum">' + (idx + 1) + "</span>";
-    if (ART.units[unit.id] && state.mode !== "game") h += '<img class="fpic" alt="" src="' + ART.units[unit.id] + '" />';
+    var fpicSrc = photoFor(entry) || ART.units[unit.id];
+    if (fpicSrc && state.mode !== "game") h += '<img class="fpic" alt="" src="' + fpicSrc + '" />';
     h += '<input class="fname" data-act="rename" data-uid="' + entry.uid + '" value="' + esc(entry.name) + '" />';
     h += '<span style="font-size:13px;color:#5b5b64">' + esc(unit.name) + "</span>";
     if (unit.elite) h += '<span class="badge b-red kw" data-kw="ÉLITE" title="Cliquez pour la définition">ÉLITE</span>'; else h += '<span class="badge b-zinc">Troupe</span>';
@@ -3810,7 +3870,7 @@ function render() {
     h += "</div>";
 
     if (state.mode === "game") {
-      var gimg = ART.units[unit.id];
+      var gimg = photoFor(entry) || ART.units[unit.id];
       h += '<div class="gtop' + (gimg ? "" : " noimg") + '">';
       if (gimg) h += '<div class="gimg"><img alt="' + esc(unit.name) + '" src="' + gimg + '" /></div>';
       h += '<div class="gright"><div class="mk">' + markerCtl(entry, "blood", "Sang", "sang") + markerCtl(entry, "bless", "Bénédiction", "bene") + markerCtl(entry, "infect", "Infection", "inf");
@@ -3828,6 +3888,7 @@ function render() {
         h += "<tr><td>" + esc(unit.profile.m) + "</td><td>" + esc(unit.profile.tir) + "</td><td>" + esc(unit.profile.cac) + "</td><td>" + esc(unit.profile.armure) + "</td><td>" + esc(unit.profile.socle) + "</td></tr></table>";
       }
 
+      if (state.mode !== "game") h += photoBlockHtml(entry);
       h += '<div class="sec">Mots-clés</div><div>';
       (unit.keywords || []).forEach(function (k) { h += kwBadge(k); });
       h += eqKwBadges(unit, entry);
@@ -3950,7 +4011,7 @@ function render() {
   h += "</div>";
   if (state.view === "keywords") h += kwPage();
   if (state.view === "equipment") h += eqPage();
-  h += '<footer>Données issues de « Bandes de Trench Crusade » v4 (édition française) — outil d\u2019aide au recrutement pour usage personnel. Les profils des armes communes figurent dans le Livre de Règles. La bande est sauvegardée automatiquement dans ce navigateur. Les objets payés en Points de Gloire (⊙) et les mercenaires ne sont pas achetables à la création de bande (référence uniquement). <span class="ver">Version du 13/12/2026 · tableau d’équipement en mode jeu</span></footer>';
+  h += '<footer>Données issues de « Bandes de Trench Crusade » v4 (édition française) — outil d\u2019aide au recrutement pour usage personnel. Les profils des armes communes figurent dans le Livre de Règles. La bande est sauvegardée automatiquement dans ce navigateur. Les objets payés en Points de Gloire (⊙) et les mercenaires ne sont pas achetables à la création de bande (référence uniquement). <span class="ver">Version du 14/12/2026 · photos des figurines</span></footer>';
 
   if (state.exportOpen) {
     h += '<div class="modal-bg" data-act="close-export"><div class="modal" data-act="stop"><div class="mh">';
@@ -4160,7 +4221,7 @@ document.addEventListener("click", function (ev) {
         state.faction = bb.faction && FACTIONS[bb.faction] ? bb.faction : "cour";
         state.sin = bb.sin || null;
         state.name = bb.name || "Ma bande";
-        state.roster = bb.roster.map(function (e) { return { uid: e.uid, unitId: e.unitId, name: e.name, equip: e.equip || [], powers: e.powers || [], opts: e.opts || [], blood: e.blood || 0, bless: e.bless || 0, infect: e.infect || 0 }; });
+        state.roster = bb.roster.map(function (e) { return { uid: e.uid, unitId: e.unitId, name: e.name, equip: e.equip || [], powers: e.powers || [], opts: e.opts || [], blood: e.blood || 0, bless: e.bless || 0, infect: e.infect || 0, photo: e.photo || null }; });
         state.nextUid = bb.nextUid || (state.roster.length + 1);
         state.collapsed = {}; state.equipOpen = null; state.powersOpen = null; state.bandsOpen = false;
       }
@@ -4199,6 +4260,11 @@ document.addEventListener("click", function (ev) {
     case "tab-band": state.view = "band"; break;
     case "tab-kw": state.view = "keywords"; state.gameScroll = false; break;
     case "tab-eq": state.view = "equipment"; state.gameScroll = false; break;
+    case "photo-del": {
+      var pe = state.roster.filter(function (e) { return String(e.uid) === String(uid); })[0];
+      if (pe) { pe.photo = null; savePhotos(); state.photoMsg = ""; }
+      break;
+    }
     case "eq-cat": state.eqCat = el.getAttribute("data-cat") || "all"; break;
     case "export-fmt": state.exportFmt = el.getAttribute("data-fmt") === "json" ? "json" : "text"; break;
     case "open-print": state.printOpen = true; break;
@@ -4242,7 +4308,9 @@ document.addEventListener("click", function (ev) {
 });
 
 document.addEventListener("change", function (ev) {
-  if (ev.target && ev.target.id === "eqFac") { state.eqFac = ev.target.value; applyEqFilter(); }
+  if (ev.target && ev.target.id === "eqFac") { state.eqFac = ev.target.value; applyEqFilter(); return; }
+  var pu = ev.target && ev.target.getAttribute ? ev.target.getAttribute("data-photo-uid") : null;
+  if (pu && ev.target.files && ev.target.files[0]) setEntryPhoto(pu, ev.target.files[0]);
 });
 document.addEventListener("input", function (ev) {
   if (ev.target && ev.target.id === "eqSearch") { state.eqQuery = ev.target.value; applyEqFilter(); return; }
